@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agenda comercial · demonstração</title>
+<style>
+:root{--fundo:#f4f5f4;--cartao:#fff;--tinta:#151a17;--suave:#5f6b64;--linha:#d8ddda;--destaque:#092613;--sobre:#fff}
+@media (prefers-color-scheme:dark){:root{--fundo:#0d1210;--cartao:#161d19;--tinta:#eef2ef;--suave:#9aa8a0;--linha:#2b352f;--destaque:#d9b427;--sobre:#05110a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.45 system-ui,sans-serif}
+.faixa{background:#d9b427;color:#05110a;text-align:center;padding:8px 16px;font-weight:600}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;background:var(--cartao);border-bottom:1px solid var(--linha)}
+header strong{margin-right:auto}
+main{max-width:1100px;margin:0 auto;padding:16px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--linha);background:var(--cartao);border-radius:6px;padding:8px 14px}
+button.forte,button[aria-pressed=true]{background:var(--destaque);color:var(--sobre);border-color:var(--destaque);font-weight:600}
+input,select{background:var(--cartao);border:1px solid var(--linha);border-radius:6px;padding:8px 10px;width:100%}
+label{display:block;margin-bottom:10px;font-weight:600}
+label input,label select{display:block;margin-top:4px;font-weight:400}
+h1{font-size:1.35rem;margin:0 0 12px}h2{font-size:1rem;margin:0 0 10px}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:16px;margin-bottom:16px}
+.suave{color:var(--suave)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.balao{background:var(--fundo);border-radius:12px;padding:10px 12px;margin-bottom:8px;max-width:85%}
+.balao.cliente{margin-left:auto;background:var(--destaque);color:var(--sobre)}
+.barra{display:flex;align-items:center;gap:10px;margin-bottom:10px}.barra h1{margin:0;min-width:11em;text-align:center}
+.grade,.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.semana span{padding:4px 8px;color:var(--suave);font-size:.8rem}
+.grade{gap:1px;background:var(--linha);border:1px solid var(--linha)}
+.dia{background:var(--cartao);min-height:100px;padding:6px;font-size:.85rem}.dia.fora{background:var(--fundo)}
+.dia.hoje>b{background:var(--destaque);color:var(--sobre);border-radius:12px;padding:1px 8px}
+.ficha{background:var(--cor);color:var(--texto);border-radius:6px;padding:4px 7px;margin-top:4px;overflow-wrap:anywhere}
+.ficha b,.ficha small{display:block}.ficha small{font-size:.72rem}
+.ficha.nova{outline:3px solid var(--tinta)}
+.legenda{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 12px;padding:0;list-style:none}
+.legenda i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+ol.passos{padding-left:20px;margin:0}ol.passos li{margin-bottom:6px}
+.fila li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--linha);padding:8px 0}
+.fila{list-style:none;margin:0;padding:0}
+[hidden]{display:none!important}
+@media (max-width:720px){.duas{grid-template-columns:1fr}.semana{display:none}.grade{grid-template-columns:1fr}.dia{min-height:0}.dia.fora,.dia.vazio{display:none}}
+</style>
+</head>
+<body>
+<div class="faixa">Demonstração com dados fictícios: nada é salvo, enviado ou conectado a agendas reais.</div>
+<header>
+  <strong>Agenda comercial</strong>
+  <button data-aba="chat" aria-pressed="true">1. Chatbot e pedido</button>
+  <button data-aba="rodizio" aria-pressed="false">2. Rodízio</button>
+  <button data-aba="calendario" aria-pressed="false">3. Calendário</button>
+</header>
+<main>
+  <section id="chat" class="duas">
+    <div class="cartao">
+      <h2>Chatbot do cliente (simulação)</h2>
+      <div class="balao">Olá! Como posso ajudar?</div>
+      <div class="balao cliente">Quero marcar uma reunião.</div>
+      <div class="balao">Claro. Registre seu pedido neste link, ao lado, com o dia e o horário que prefere.</div>
+      <p class="suave">O chatbot só envia o link. Quem escolhe o vendedor é o rodízio.</p>
+    </div>
+    <form class="cartao" id="pedido">
+      <h2>Formulário de pedido</h2>
+      <label>Cliente<select name="cliente"></select></label>
+      <label>Seu nome (fictício)<input name="nome" maxlength="60" value="Cliente de teste" required></label>
+      <label>O que você precisa?<input name="titulo" maxlength="80" value="Reunião comercial" required></label>
+      <label>Dia desejado<input type="date" name="data" required></label>
+      <label>Horário desejado<input type="time" name="hora" step="900" value="10:00" required></label>
+      <button class="forte">Enviar pedido</button>
+    </form>
+  </section>
+  <section id="rodizio" hidden>
+    <div class="duas">
+      <div class="cartao"><h2>O que aconteceu no último pedido</h2><ol class="passos" id="passos"><li class="suave">Envie um pedido na aba 1.</li></ol></div>
+      <div class="cartao"><h2>Fila do rodízio (o primeiro é o próximo)</h2><ul class="fila" id="fila"></ul>
+        <p class="suave">Expediente: segunda a sexta, 9h às 18h. Cada atividade dura 60 minutos.</p></div>
+    </div>
+    <div class="cartao"><h2>Compromissos já existentes nas agendas pessoais (fictícios)</h2><ul id="ocupacoes"></ul></div>
+  </section>
+  <section id="calendario" hidden>
+    <div class="barra"><button id="antes" aria-label="Mês anterior">‹</button><h1 id="mes"></h1><button id="depois" aria-label="Próximo mês">›</button></div>
+    <ul class="legenda" id="legenda"></ul>
+    <div class="cartao"><h2>Aguardando direcionamento</h2><div id="espera"></div></div>
+    <div class="semana"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+    <div class="grade" id="grade"></div>
+  </section>
+</main>
+<script>
+"use strict";
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const CLIENTES=[{nome:"Prosper Capital",cor:"#D9B427",texto:"#000"},{nome:"Cliente Exemplo",cor:"#2563EB",texto:"#fff"}];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const br=s=>s.split("-").reverse().join("/");
+const minutos=h=>Number(h.slice(0,2))*60+Number(h.slice(3));
+function diaUtil(aPartir,quantos){const d=new Date(aPartir);let n=0;while(n<quantos){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return d}
+const hoje=new Date();
+const d1=iso(diaUtil(hoje,1)),d2=iso(diaUtil(hoje,2));
+let fila=["Ana","Bruno","Carla"];
+const externos=[{quem:"Ana",data:d1,hora:"10:00",o:"compromisso no Google"},{quem:"Bruno",data:d1,hora:"15:00",o:"compromisso no Microsoft 365"},
+  ...["Ana","Bruno","Carla"].map(q=>({quem:q,data:d2,hora:"14:00",o:"reunião de equipe"}))];
+const atividades=[{cliente:1,titulo:"Apresentação de proposta",data:d1,hora:"11:00",quem:"Carla"}];
+
+function el(tag,texto,classe){const x=document.createElement(tag);if(texto!==undefined)x.textContent=texto;if(classe)x.className=classe;return x}
+const sobrepoe=(a,data,hora)=>a.data===data&&Math.abs(minutos(a.hora)-minutos(hora))<60;
+
+// Mesmas regras do sistema: o primeiro livre recebe e vai para o fim; quem é pulado mantém a vez.
+function distribuir(p,agora){
+  const passos=[];
+  const quando=new Date(`${p.data}T${p.hora}`);
+  const ini=minutos(p.hora);
+  if(quando<=agora)return{quem:null,motivo:"Horário que já passou",passos};
+  if(quando.getDay()%6===0||ini<9*60||ini+60>18*60)return{quem:null,motivo:"Fora do expediente",passos};
+  for(const nome of fila){
+    const externo=externos.find(a=>a.quem===nome&&sobrepoe(a,p.data,p.hora));
+    if(atividades.some(a=>a.quem===nome&&sobrepoe(a,p.data,p.hora))){passos.push(`${nome}: já tem atividade neste horário. É pulado e mantém a vez.`);continue}
+    if(externo){passos.push(`${nome}: ocupado (${externo.o}). É pulado e mantém a vez.`);continue}
+    passos.push(`${nome}: livre. Recebe a atividade e vai para o fim da fila.`);
+    fila=fila.filter(n=>n!==nome).concat(nome);
+    return{quem:nome,motivo:"",passos};
+  }
+  return{quem:null,motivo:"Ninguém disponível no horário",passos};
+}
+
+function ficha(a,comData){
+  const c=CLIENTES[a.cliente],f=el("div",undefined,"ficha"+(a.nova?" nova":""));
+  f.style.setProperty("--cor",c.cor);f.style.setProperty("--texto",c.texto);
+  f.append(el("b",a.titulo),el("small",`${c.nome} · ${comData?br(a.data)+" · ":""}${a.hora} · ${a.quem||a.motivo}`));
+  return f;
+}
+let ano=hoje.getFullYear(),mes=hoje.getMonth();
+function desenhar(){
+  document.getElementById("mes").textContent=`${MESES[mes]} ${ano}`;
+  const grade=document.getElementById("grade");grade.replaceChildren();
+  const d=new Date(ano,mes,1);d.setDate(1-d.getDay());
+  do{
+    for(let i=0;i<7;i++){
+      const dia=iso(d),itens=atividades.filter(a=>a.quem&&a.data===dia).sort((a,b)=>a.hora.localeCompare(b.hora));
+      const c=el("div",undefined,"dia"+(d.getMonth()!==mes?" fora":"")+(dia===iso(hoje)?" hoje":"")+(itens.length?"":" vazio"));
+      c.append(el("b",String(d.getDate())),...itens.map(a=>ficha(a)));grade.append(c);d.setDate(d.getDate()+1);
+    }
+  }while(d.getMonth()===mes);
+  const espera=atividades.filter(a=>!a.quem);
+  document.getElementById("espera").replaceChildren(...(espera.length?espera.map(a=>ficha(a,true)):[el("span","Nada aguardando.","suave")]));
+  document.getElementById("fila").replaceChildren(...fila.map((n,i)=>{const li=el("li");li.append(el("span",`${i+1}. ${n}`),el("span",i?"":"próximo","suave"));return li}));
+  document.getElementById("ocupacoes").replaceChildren(...externos.map(a=>el("li",`${a.quem}: ${br(a.data)} às ${a.hora}, ${a.o}`)));
+}
+function abrir(id){
+  for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==id;
+  for(const b of document.querySelectorAll("[data-aba]"))b.setAttribute("aria-pressed",String(b.dataset.aba===id));
+}
+document.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>abrir(b.dataset.aba));
+document.getElementById("antes").onclick=()=>{mes--;if(mes<0){mes=11;ano--}desenhar()};
+document.getElementById("depois").onclick=()=>{mes++;if(mes>11){mes=0;ano++}desenhar()};
+const form=document.getElementById("pedido");
+CLIENTES.forEach((c,i)=>form.cliente.add(new Option(c.nome,i)));
+form.data.value=d1;form.data.min=iso(hoje);
+form.onsubmit=e=>{
+  e.preventDefault();
+  const p={cliente:Number(form.cliente.value),titulo:form.titulo.value.trim(),data:form.data.value,hora:form.hora.value};
+  const r=distribuir(p,new Date());
+  atividades.forEach(a=>a.nova=false);
+  atividades.push({...p,quem:r.quem,motivo:r.motivo,nova:true});
+  const linhas=[`Pedido recebido: ${p.titulo}, ${br(p.data)} às ${p.hora}.`,...r.passos,
+    r.quem?`Resultado: ${r.quem} é o responsável. No sistema real, o evento vai para a agenda pessoal com lembrete de 30 minutos.`
+          :`Resultado: fica com o gestor. Motivo: ${r.motivo}.`];
+  document.getElementById("passos").replaceChildren(...linhas.map(t=>el("li",t)));
+  const [a,m]=p.data.split("-").map(Number);ano=a;mes=m-1;
+  desenhar();abrir("rodizio");
+};
+desenhar();
+</script>
+</body>
+</html>
