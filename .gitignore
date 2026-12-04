@@ -1,0 +1,7 @@
+dados/
+__pycache__/
+*.pyc
+.superpowers/
+integracoes.json
+*.db
+*.db.bak-*

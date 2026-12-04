@@ -1,0 +1,13 @@
+{
+  "google": {
+    "client_id": "COLE-AQUI.apps.googleusercontent.com",
+    "client_secret": "COLE-AQUI",
+    "redirect_uri": "https://SEU-DOMINIO/agenda/retorno/google"
+  },
+  "microsoft": {
+    "tenant_id": "COLE-AQUI",
+    "client_id": "COLE-AQUI",
+    "client_secret": "COLE-AQUI",
+    "redirect_uri": "https://SEU-DOMINIO/agenda/retorno/microsoft"
+  }
+}
