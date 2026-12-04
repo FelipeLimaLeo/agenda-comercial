@@ -61,3 +61,8 @@ computador: o link para clientes só vale depois que o sistema for publicado.
 ## Testes
 
     python3 -m unittest
+
+## Demonstração
+
+Página estática com dados fictícios, só para apresentação: https://felipelimaleo.github.io/agenda-comercial/
+(fonte em `demo/index.html`; não é o sistema real).
