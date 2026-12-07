@@ -159,8 +159,8 @@ acesso até o gestor informar o e-mail.
 - **[você]** Layout mais prático; com vendedores ocupados, mostrar a agenda mais próxima.
 - **[você]** O cliente escolhe entre os horários livres (substitui digitar data e hora, em 7.2).
 - **[proposta]** De hora em hora (a duração padrão) dentro do expediente; próximos 5 dias com
-  vaga, olhando até 21 dias; antecedência mínima de 1 hora; dois dias abertos e os demais
-  recolhidos; confirmação mostra dia e hora, nunca o vendedor.
+  vaga, olhando até 21 dias; antecedência mínima de 1 hora; o cliente escolhe o dia e vê as
+  horas livres dele (**[você]**), com o dia mais próximo já marcado; confirmação mostra dia e hora, nunca o vendedor.
 - Um horário aparece se ao menos um participante do rodízio estiver livre. Quem não puder
   ser consultado não conta. A consulta externa é guardada por 1 minuto.
 - Horário ocupado entre abrir e enviar: nada é gravado e a lista é atualizada.

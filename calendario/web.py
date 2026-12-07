@@ -687,6 +687,13 @@ class Aplicacao:
             return redirecionar(destino)
         if self.envios.estourou(p.ip):
             return self.aviso("Muitos pedidos em sequência. Aguarde alguns minutos.", 429)
+        dia = p.dados.get("dia")
+        if dia is not None:  # a tela envia o dia e, em um grupo próprio, a hora dele
+            hora_do_dia = p.dados.get(f"h_{dia}")
+            if not hora_do_dia:
+                return Resposta(paginas.pedido(
+                    cliente, p.dados, "Escolha um horário.", self.horarios()), 400)
+            p.dados["horario"] = f"{dia}T{hora_do_dia}"
         escolhido = p.dados.get("horario")
         livres = None
         if escolhido is not None:

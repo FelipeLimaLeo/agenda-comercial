@@ -94,6 +94,20 @@ summary { cursor: pointer; color: var(--suave); }
   border-radius: 99px; padding: 2px 12px; font-weight: 600; margin: 0 0 10px; }
 .armadilha { position: absolute; left: -10000px; }
 .proximo { margin: 0 0 12px; }
+.passo { font-weight: 600; margin: 0 0 6px; flex-basis: 100%; }
+.agenda { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.agenda > .passo { margin: 6px 0 0; }
+.dia-radio { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.dia-opcao { flex: 1 1 0; min-width: 0; margin: 0; text-align: center; padding: 8px 2px; cursor: pointer;
+  border: 1px solid var(--linha); border-radius: 8px; font-weight: 400; font-size: .85rem; }
+.dia-opcao b { display: block; font-size: 1rem; }
+.dia-radio:checked + .dia-opcao { background: var(--destaque); color: var(--sobre-destaque);
+  border-color: var(--destaque); }
+.dia-radio:focus-visible + .dia-opcao { outline: 3px solid var(--destaque); outline-offset: 2px; }
+.horas { display: none; flex-basis: 100%; }
+.horas legend { font-weight: 400; color: var(--suave); }
+#dia0:checked ~ .horas0, #dia1:checked ~ .horas1, #dia2:checked ~ .horas2,
+#dia3:checked ~ .horas3, #dia4:checked ~ .horas4 { display: block; }
 fieldset { border: 0; padding: 0; margin: 0 0 12px; }
 legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
 .horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 8px; }

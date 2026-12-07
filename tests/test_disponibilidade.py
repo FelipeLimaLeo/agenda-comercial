@@ -92,17 +92,35 @@ class Telas(BaseWeb):
     def test_mostra_os_horarios_livres_sem_digitar_data_e_sem_expor_o_time(self):
         self.falso.intervalos = {"ana@falso.example": [(DT(2026, 12, 8, 9), DT(2026, 12, 8, 10))]}
         html = self.visitante.pedir(self.endereco)["html"]
-        self.assertIn('value="2026-12-08T10:00"', html)
-        self.assertNotIn('value="2026-12-08T09:00"', html)
+        self.assertIn('name="h_2026-12-08" value="10:00"', html)
+        self.assertNotIn('name="h_2026-12-08" value="09:00"', html)
         self.assertIn("Próximo horário livre", html)
         self.assertNotIn('type="date"', html)
         self.assertNotIn("Ana Interna", html)
 
-    def test_so_os_dois_primeiros_dias_ficam_abertos(self):
+    def test_primeiro_escolhe_o_dia_e_o_mais_proximo_vem_marcado(self):
         html = self.visitante.pedir(self.endereco)["html"]
-        abertos, recolhidos = html.split("Ver mais dias")
-        self.assertEqual(abertos.count("<fieldset>"), 2)
-        self.assertEqual(recolhidos.count("<fieldset>"), 3)
+        self.assertEqual(html.count('name="dia"'), 5)
+        self.assertIn('value="2026-12-07" checked', html)
+        self.assertEqual(html.count(" checked"), 1)  # nenhuma hora vem marcada
+        self.assertNotIn("Ver mais dias", html)
+
+    def por_dia(self, **extra):
+        return self.visitante.pedir(self.endereco, {
+            "titulo": "Reunião", "solicitante": "Carlos", "dia": "2026-12-08", **extra})
+
+    def test_reserva_a_hora_do_dia_escolhido_e_ignora_a_marcada_em_outro_dia(self):
+        r = self.por_dia(**{"h_2026-12-08": "11:00", "h_2026-12-09": "15:00"})
+        self.assertEqual(r["status"], 303)
+        (a,) = self.todas()
+        self.assertEqual((a["data"], a["hora"]), ("2026-12-08", "11:00"))
+
+    def test_sem_hora_no_dia_escolhido_pede_a_hora_e_mantem_o_dia(self):
+        r = self.por_dia(**{"h_2026-12-09": "15:00"})
+        self.assertEqual(r["status"], 400)
+        self.assertIn("Escolha um horário.", r["html"])
+        self.assertIn('value="2026-12-08" checked', r["html"])
+        self.assertEqual(self.todas(), [])
 
     def test_agendar_reserva_e_confirma_dia_e_hora_sem_nome_do_vendedor(self):
         r = self.visitante.pedir(self.endereco, self.dados)
@@ -120,7 +138,7 @@ class Telas(BaseWeb):
         r = self.visitante.pedir(self.endereco, self.dados)
         self.assertEqual(r["status"], 409)
         self.assertIn("acabou de ser ocupado", r["html"])
-        self.assertIn('value="2026-12-08T10:00"', r["html"])
+        self.assertIn('name="h_2026-12-08" value="10:00"', r["html"])
         self.assertIn('value="Carlos"', r["html"])
         self.assertEqual(self.todas(), [])
 

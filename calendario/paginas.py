@@ -461,25 +461,35 @@ def dia_curto(dia):
     return f"{SEMANA[dia.weekday()]}, {dia.strftime('%d/%m')}"
 
 
-def _escolha_de_horario(livres, escolhido):
+def _escolha_de_horario(livres, escolhido, dia_escolhido):
+    """Primeiro o dia, depois as horas dele. Só CSS: o dia marcado mostra o seu quadro.
+
+    Cada dia tem o próprio grupo de horas, para nunca enviar uma hora de um dia escondido.
+    """
+    datas = [dia.isoformat() for dia, _ in livres]
+    ativo = dia_escolhido if dia_escolhido in datas else (escolhido or "")[:10]
+    if ativo not in datas:
+        ativo = datas[0]
     proximo = livres[0][1][0]
-    blocos = []
-    for dia, horas in livres:
+    dias, quadros = [], []
+    for n, (dia, horas) in enumerate(livres):
+        iso = dia.isoformat()
+        dias.append(
+            f'<input type="radio" class="dia-radio" name="dia" id="dia{n}" value="{iso}"'
+            f'{" checked" if iso == ativo else ""}>'
+            f'<label class="dia-opcao" for="dia{n}">{SEMANA[dia.weekday()][:3].capitalize()}'
+            f'<b>{dia.strftime("%d/%m")}</b></label>')
         fichas = "".join(
-            f'<label class="horario"><input type="radio" name="horario" required '
-            f'value="{h.strftime("%Y-%m-%dT%H:%M")}"'
+            f'<label class="horario"><input type="radio" name="h_{iso}" '
+            f'value="{h.strftime("%H:%M")}"'
             f'{" checked" if h.strftime("%Y-%m-%dT%H:%M") == escolhido else ""}>'
             f'<span>{h.strftime("%H:%M")}</span></label>' for h in horas)
-        blocos.append(f'<fieldset><legend>{dia_curto(dia).capitalize()}</legend>'
-                      f'<div class="horarios">{fichas}</div></fieldset>')
-    mais = ""
-    if blocos[2:]:
-        # Abre sozinho quando o horário já escolhido está entre os dias recolhidos.
-        depois = {h.strftime("%Y-%m-%dT%H:%M") for _, hs in livres[2:] for h in hs}
-        aberto = " open" if escolhido in depois else ""
-        mais = f'<details{aberto}><summary>Ver mais dias</summary>{"".join(blocos[2:])}</details>'
+        quadros.append(f'<fieldset class="horas horas{n}"><legend>Horários livres de '
+                       f'{dia_curto(dia)}</legend><div class="horarios">{fichas}</div></fieldset>')
     return (f'<p class="proximo">Próximo horário livre: <b>{dia_curto(proximo)} às '
-            f'{proximo.strftime("%H:%M")}</b></p>{"".join(blocos[:2])}{mais}')
+            f'{proximo.strftime("%H:%M")}</b></p><p class="passo">1. Escolha o dia</p>'
+            f'<div class="agenda">{"".join(dias)}<p class="passo">2. Escolha a hora</p>'
+            f'{"".join(quadros)}</div>')
 
 
 def pedido(cliente, valores, erro=None, livres=None):
@@ -487,7 +497,7 @@ def pedido(cliente, valores, erro=None, livres=None):
         return e(valores.get(nome, ""))
 
     if livres:
-        quando = _escolha_de_horario(livres, valores.get("horario"))
+        quando = _escolha_de_horario(livres, valores.get("horario"), valores.get("dia"))
         titulo, botao = "Agende um horário", "Agendar"
     else:
         quando = f"""
