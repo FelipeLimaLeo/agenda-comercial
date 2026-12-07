@@ -454,31 +454,77 @@ def minha_atividade(ctx, a, erro=None):
     return documento(a["titulo"], corpo, ctx)
 
 
-def pedido(cliente, valores, erro=None):
+SEMANA = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
+
+
+def dia_curto(dia):
+    return f"{SEMANA[dia.weekday()]}, {dia.strftime('%d/%m')}"
+
+
+def _escolha_de_horario(livres, escolhido):
+    proximo = livres[0][1][0]
+    blocos = []
+    for dia, horas in livres:
+        fichas = "".join(
+            f'<label class="horario"><input type="radio" name="horario" required '
+            f'value="{h.strftime("%Y-%m-%dT%H:%M")}"'
+            f'{" checked" if h.strftime("%Y-%m-%dT%H:%M") == escolhido else ""}>'
+            f'<span>{h.strftime("%H:%M")}</span></label>' for h in horas)
+        blocos.append(f'<fieldset><legend>{dia_curto(dia).capitalize()}</legend>'
+                      f'<div class="horarios">{fichas}</div></fieldset>')
+    mais = ""
+    if blocos[2:]:
+        # Abre sozinho quando o horário já escolhido está entre os dias recolhidos.
+        depois = {h.strftime("%Y-%m-%dT%H:%M") for _, hs in livres[2:] for h in hs}
+        aberto = " open" if escolhido in depois else ""
+        mais = f'<details{aberto}><summary>Ver mais dias</summary>{"".join(blocos[2:])}</details>'
+    return (f'<p class="proximo">Próximo horário livre: <b>{dia_curto(proximo)} às '
+            f'{proximo.strftime("%H:%M")}</b></p>{"".join(blocos[:2])}{mais}')
+
+
+def pedido(cliente, valores, erro=None, livres=None):
     def v(nome):
         return e(valores.get(nome, ""))
 
-    corpo = f"""
-<section class="cartao estreito publico" {cores(cliente["cor"])}>
-<p class="selo">{e(cliente["nome"])}</p><h1>Enviar pedido</h1>{alerta(erro)}
-<form method="post" action="/pedido/{e(cliente["token"])}">
-<label>Seu nome<input name="solicitante" value="{v("solicitante")}" maxlength="120" required></label>
-<label>Telefone ou e-mail<input name="contato" value="{v("contato")}" maxlength="120"></label>
-<label>O que você precisa?<input name="titulo" value="{v("titulo")}" maxlength="200" required></label>
-<label>Detalhes<textarea name="descricao" rows="5" maxlength="4000">{v("descricao")}</textarea></label>
+    if livres:
+        quando = _escolha_de_horario(livres, valores.get("horario"))
+        titulo, botao = "Agende um horário", "Agendar"
+    else:
+        quando = f"""
+<p class="suave">Não há horários disponíveis para escolher agora. Diga sua preferência e entraremos em contato.</p>
 <div class="dupla">
 <label>Dia desejado<input type="date" name="data" value="{v("data")}" required></label>
-<label>Horário desejado<input type="time" name="hora" step="900" value="{v("hora")}" required></label></div>
+<label>Horário desejado<input type="time" name="hora" step="900" value="{v("hora")}" required></label></div>"""
+        titulo, botao = "Enviar pedido", "Enviar pedido"
+    corpo = f"""
+<section class="cartao estreito publico" {cores(cliente["cor"])}>
+<p class="selo">{e(cliente["nome"])}</p><h1>{titulo}</h1>{alerta(erro)}
+<form method="post" action="/pedido/{e(cliente["token"])}">
+{quando}
+<label>Seu nome<input name="solicitante" value="{v("solicitante")}" maxlength="120" required autocomplete="name"></label>
+<label>Telefone ou e-mail<input name="contato" value="{v("contato")}" maxlength="120"></label>
+<label>Assunto<input name="titulo" value="{v("titulo")}" maxlength="200" required></label>
+<details><summary>Adicionar detalhes (opcional)</summary>
+<label>Detalhes<textarea name="descricao" rows="4" maxlength="4000">{v("descricao")}</textarea></label></details>
 <div class="armadilha" aria-hidden="true"><label>Não preencha
 <input name="site" tabindex="-1" autocomplete="off"></label></div>
-<button>Enviar pedido</button></form></section>"""
+<button class="largo">{botao}</button></form></section>"""
     return documento(f"Pedido · {cliente['nome']}", corpo)
 
 
-def pedido_enviado(cliente):
+def pedido_enviado(cliente, quando=""):
+    titulo, mensagem = "Pedido enviado", "Recebemos sua solicitação."
+    try:
+        momento = datetime.datetime.strptime(quando, "%Y-%m-%dT%H:%M")
+        titulo = "Horário reservado"
+        mensagem = (f"{dia_curto(momento.date()).capitalize()} às "
+                    f"{momento.strftime('%H:%M')}.")
+    except ValueError:
+        if quando == "confirmar":
+            mensagem = "Recebemos sua solicitação. Vamos confirmar o horário com você."
     corpo = f"""
 <section class="cartao estreito publico" {cores(cliente["cor"])}>
-<p class="selo">{e(cliente["nome"])}</p><h1>Pedido enviado</h1>
-<p>Recebemos sua solicitação.</p>
-<p><a href="/pedido/{e(cliente["token"])}">Enviar outro pedido</a></p></section>"""
-    return documento("Pedido enviado", corpo)
+<p class="selo">{e(cliente["nome"])}</p><h1>{titulo}</h1>
+<p>{e(mensagem)}</p>
+<p><a href="/pedido/{e(cliente["token"])}">Fazer outro pedido</a></p></section>"""
+    return documento(titulo, corpo)

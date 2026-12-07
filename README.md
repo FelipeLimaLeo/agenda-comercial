@@ -23,7 +23,9 @@ http://127.0.0.1:8000 e entre com esse e-mail e senha.
    não entra no rodízio. Passo a passo para o administrador: `docs/integracoes.md`.
 3. **Clientes** (gestor): a Prosper Capital já vem cadastrada em dourado (#B3A369). Cada
    cliente tem um **link de pedido**, que vai no chatbot.
-4. O cliente preenche o pedido, com **dia e horário desejados**. O sistema grava o pedido
+4. O cliente **escolhe um dos horários livres** (próximos 5 dias com vaga, a partir de 1 hora
+   à frente; o mais próximo aparece em destaque) e informa nome e assunto. Se não houver
+   nenhum horário, ele informa a preferência. O sistema grava o pedido
    e escolhe, na ordem da fila, o primeiro vendedor livre naquele horário (sem compromisso
    no sistema nem na agenda conectada). Quem foi pulado por estar ocupado mantém a vez.
 5. A atividade aparece no calendário na cor do cliente e na agenda do vendedor, com

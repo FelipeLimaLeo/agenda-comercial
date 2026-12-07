@@ -4,9 +4,11 @@ Usa `Calendars.ReadWrite` (necessária para criar eventos). O sistema só consul
 disponibilidade (getSchedule) e só mexe nos eventos que ele mesmo criou. Mensagens de
 erro nunca levam corpo de resposta, tokens nem chaves.
 """
+import datetime
 import time
 from urllib.parse import urlencode
 
+from ..regras import FUSO
 from ..agendas import Conexao, EventoNaoEncontrado, ReautorizacaoNecessaria
 from ..rodizio import ConsultaFalhou
 from ..transporte import pedir
@@ -86,18 +88,33 @@ class Microsoft:
         return {"dateTime": valor.strftime("%Y-%m-%dT%H:%M:%S"), "timeZone": FUSO_MS}
 
     def ocupado(self, conexao, inicio, fim):
+        agenda = self._agenda(conexao, inicio, fim)
+        if "scheduleItems" in agenda:
+            return any(i.get("status") in OCUPADO for i in agenda["scheduleItems"])
+        if "availabilityView" in agenda:
+            return any(c in OCUPADO_NA_VISAO for c in agenda["availabilityView"])
+        raise ConsultaFalhou("Microsoft não informou a disponibilidade")
+
+    def ocupacoes(self, conexao, inicio, fim):
+        def local(momento):
+            valor = datetime.datetime.fromisoformat(momento["dateTime"][:19])
+            if momento.get("timeZone") == "UTC":
+                valor = valor.replace(tzinfo=datetime.timezone.utc).astimezone(FUSO)
+            return valor.replace(tzinfo=None)
+        agenda = self._agenda(conexao, inicio, fim)
+        if "scheduleItems" not in agenda:
+            raise ConsultaFalhou("Microsoft não informou os horários ocupados")
+        return [(local(i["start"]), local(i["end"])) for i in agenda["scheduleItems"]
+                if i.get("status") in OCUPADO]
+
+    def _agenda(self, conexao, inicio, fim):
         status, corpo = self._chamar(conexao, "POST", "/me/calendar/getSchedule", {
             "schedules": [conexao.email], "startTime": self._momento(inicio),
             "endTime": self._momento(fim), "availabilityViewInterval": 15})
         itens = corpo.get("value") if status == 200 else None
         if not itens or itens[0].get("error"):
             raise ConsultaFalhou(f"Microsoft respondeu {status} sem disponibilidade")
-        agenda = itens[0]
-        if "scheduleItems" in agenda:
-            return any(i.get("status") in OCUPADO for i in agenda["scheduleItems"])
-        if "availabilityView" in agenda:
-            return any(c in OCUPADO_NA_VISAO for c in agenda["availabilityView"])
-        raise ConsultaFalhou("Microsoft não informou a disponibilidade")
+        return itens[0]
 
     def _corpo_do_evento(self, evento):
         return {"subject": evento.titulo,

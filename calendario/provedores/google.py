@@ -4,6 +4,7 @@ Permissões mínimas: `calendar.freebusy` (só horários ocupados) e `calendar.a
 (só a agenda "Agenda comercial", criada por este sistema). Mensagens de erro nunca
 levam corpo de resposta, tokens nem chaves.
 """
+import datetime
 import time
 from urllib.parse import urlencode
 
@@ -84,6 +85,15 @@ class Google:
         return momento.replace(tzinfo=FUSO).isoformat()
 
     def ocupado(self, conexao, inicio, fim):
+        return bool(self._busy(conexao, inicio, fim))
+
+    def ocupacoes(self, conexao, inicio, fim):
+        def local(valor):
+            momento = datetime.datetime.fromisoformat(valor.replace("Z", "+00:00"))
+            return momento.astimezone(FUSO).replace(tzinfo=None)
+        return [(local(b["start"]), local(b["end"])) for b in self._busy(conexao, inicio, fim)]
+
+    def _busy(self, conexao, inicio, fim):
         status, corpo = self._chamar(conexao, "POST", f"{API}/freeBusy", {
             "timeMin": self._iso_com_fuso(inicio), "timeMax": self._iso_com_fuso(fim),
             "timeZone": FUSO_NOME, "items": [{"id": "primary"}]})
@@ -92,7 +102,7 @@ class Google:
         principal = (corpo.get("calendars") or {}).get("primary")
         if principal is None or principal.get("errors") or "busy" not in principal:
             raise ConsultaFalhou("Google não informou a disponibilidade")
-        return bool(principal["busy"])
+        return principal["busy"]
 
     @staticmethod
     def _corpo_do_evento(evento):

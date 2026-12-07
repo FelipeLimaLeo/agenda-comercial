@@ -156,7 +156,16 @@ def sincronizar_exclusao(banco, provedores, cofre, atividade_id):
 
 def ocupacao_da_agenda(banco, provedores, cofre):
     """Monta a função `Ocupacao` do rodízio sobre as agendas conectadas."""
-    def ocupado(usuario, inicio, fim):
+    return _consulta_da_agenda(banco, provedores, cofre, "ocupado")
+
+
+def intervalos_da_agenda(banco, provedores, cofre):
+    """Igual, mas devolve os intervalos ocupados de um período (horários do formulário)."""
+    return _consulta_da_agenda(banco, provedores, cofre, "ocupacoes")
+
+
+def _consulta_da_agenda(banco, provedores, cofre, metodo):
+    def consultar(usuario, inicio, fim):
         pessoa = usuario["id"]
         try:
             conexao, provedor = _conexao(banco, provedores, cofre, pessoa)
@@ -168,7 +177,7 @@ def ocupacao_da_agenda(banco, provedores, cofre):
             raise ConsultaFalhou("Agenda não conectada")
         try:
             with _persistindo(banco, cofre, pessoa, conexao):
-                livre_ou_ocupado = provedor.ocupado(conexao, inicio, fim)
+                resultado = getattr(provedor, metodo)(conexao, inicio, fim)
         except ReautorizacaoNecessaria:
             banco.marcar_agenda(pessoa, reconectar=True, erro="Autorização revogada")
             raise ConsultaFalhou("Autorização revogada") from None
@@ -182,5 +191,5 @@ def ocupacao_da_agenda(banco, provedores, cofre):
         agenda = banco.agenda_do(pessoa)
         if agenda and agenda["ultimo_erro"]:
             banco.marcar_agenda(pessoa, erro="")
-        return livre_ou_ocupado
-    return ocupado
+        return resultado
+    return consultar

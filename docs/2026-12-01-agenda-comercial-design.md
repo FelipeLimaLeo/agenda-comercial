@@ -27,7 +27,6 @@ disponível. O chatbot com IA só envia o link de pedido.
 - Mudanças feitas no evento pessoal (apagar, mover, recusar) voltarem ao sistema. **[proposta]**
 - Avisos por WhatsApp, SMS ou e-mail próprio do sistema. **[proposta]**
 - Convidar o cliente para o evento. **[proposta]**
-- Mostrar ao cliente os horários livres no formulário. **[proposta]**
 - Contas pessoais Microsoft (@outlook.com, @hotmail.com): a consulta de ocupação
   usada aqui não as aceita.
 
@@ -154,6 +153,18 @@ Antes de migrar, copiar o banco. Clientes, links de pedido e atividades são
 mantidos. Atividades sem horário continuam válidas como "dia inteiro", não
 bloqueiam horário e não geram evento. Colaboradores atuais viram vendedores sem
 acesso até o gestor informar o e-mail.
+
+### 7.7 Horários livres no formulário (07/12/2026)
+
+- **[você]** Layout mais prático; com vendedores ocupados, mostrar a agenda mais próxima.
+- **[você]** O cliente escolhe entre os horários livres (substitui digitar data e hora, em 7.2).
+- **[proposta]** De hora em hora (a duração padrão) dentro do expediente; próximos 5 dias com
+  vaga, olhando até 21 dias; antecedência mínima de 1 hora; dois dias abertos e os demais
+  recolhidos; confirmação mostra dia e hora, nunca o vendedor.
+- Um horário aparece se ao menos um participante do rodízio estiver livre. Quem não puder
+  ser consultado não conta. A consulta externa é guardada por 1 minuto.
+- Horário ocupado entre abrir e enviar: nada é gravado e a lista é atualizada.
+- Sem nenhum horário: volta o formulário com data e hora, para o pedido não se perder.
 
 ## 8. Etapas
 

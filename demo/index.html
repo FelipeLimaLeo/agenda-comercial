@@ -41,6 +41,13 @@ ol.passos{padding-left:20px;margin:0}ol.passos li{margin-bottom:6px}
 .fila li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--linha);padding:8px 0}
 .fila{list-style:none;margin:0;padding:0}
 [hidden]{display:none!important}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{font-weight:600;padding:0;margin-bottom:6px}
+.horarios{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.horario{margin:0;position:relative}.horario input{position:absolute;opacity:0;width:1px;height:1px}
+.horario span{display:block;text-align:center;padding:10px 0;border:1px solid var(--linha);border-radius:8px;cursor:pointer;font-weight:400}
+.horario input:checked+span{background:var(--destaque);color:var(--sobre);border-color:var(--destaque);font-weight:700}
+.horario input:focus-visible+span{outline:3px solid var(--destaque);outline-offset:2px}
+details{margin-bottom:12px}summary{cursor:pointer;color:var(--suave)}
 @media (max-width:720px){.duas{grid-template-columns:1fr}.semana{display:none}.grade{grid-template-columns:1fr}.dia{min-height:0}.dia.fora,.dia.vazio{display:none}}
 </style>
 </head>
@@ -62,13 +69,13 @@ ol.passos{padding-left:20px;margin:0}ol.passos li{margin-bottom:6px}
       <p class="suave">O chatbot só envia o link. Quem escolhe o vendedor é o rodízio.</p>
     </div>
     <form class="cartao" id="pedido">
-      <h2>Formulário de pedido</h2>
+      <h2>Agende um horário</h2>
+      <div id="horarios"></div>
       <label>Cliente<select name="cliente"></select></label>
       <label>Seu nome (fictício)<input name="nome" maxlength="60" value="Cliente de teste" required></label>
-      <label>O que você precisa?<input name="titulo" maxlength="80" value="Reunião comercial" required></label>
-      <label>Dia desejado<input type="date" name="data" required></label>
-      <label>Horário desejado<input type="time" name="hora" step="900" value="10:00" required></label>
-      <button class="forte">Enviar pedido</button>
+      <label>Assunto<input name="titulo" maxlength="80" value="Reunião comercial" required></label>
+      <button class="forte">Agendar</button>
+      <p class="suave" id="aviso" role="status">Só aparecem horários com pelo menos um vendedor livre.</p>
     </form>
   </section>
   <section id="rodizio" hidden>
@@ -123,6 +130,41 @@ function distribuir(p,agora){
   return{quem:null,motivo:"Ninguém disponível no horário",passos};
 }
 
+// Próximos 5 dias úteis com vaga, de hora em hora, com 1 hora de antecedência.
+const SEMANA=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const curto=d=>`${SEMANA[d.getDay()]}, ${br(iso(d)).slice(0,5)}`;
+function horariosLivres(agora){
+  const dias=[];const d=new Date(agora);
+  for(let n=0;n<21&&dias.length<5;n++,d.setDate(d.getDate()+1)){
+    if(d.getDay()%6===0)continue;
+    const data=iso(d),horas=[];
+    for(let h=9;h<18;h++){
+      const hora=`${String(h).padStart(2,"0")}:00`;
+      if(new Date(`${data}T${hora}`)<new Date(agora.getTime()+3600e3))continue;
+      if(fila.some(q=>![...atividades,...externos].some(a=>a.quem===q&&sobrepoe(a,data,hora))))horas.push(hora);
+    }
+    if(horas.length)dias.push({data,dia:new Date(d),horas});
+  }
+  return dias;
+}
+function desenharHorarios(){
+  const dias=horariosLivres(new Date()),alvo=document.getElementById("horarios");
+  const bloco=({data,dia,horas})=>{
+    const f=el("fieldset"),grade=el("div",undefined,"horarios"),nome=curto(dia);
+    f.append(el("legend",nome[0].toUpperCase()+nome.slice(1)),grade);
+    for(const hora of horas){
+      const l=el("label",undefined,"horario"),i=el("input");
+      i.type="radio";i.name="horario";i.required=true;i.value=`${data}T${hora}`;
+      l.append(i,el("span",hora));grade.append(l);
+    }
+    return f;
+  };
+  if(!dias.length){alvo.replaceChildren(el("p","Sem horários livres.","suave"));return}
+  const partes=[el("p",`Próximo horário livre: ${curto(dias[0].dia)} às ${dias[0].horas[0]}`),...dias.slice(0,2).map(bloco)];
+  const mais=el("details");mais.append(el("summary","Ver mais dias"),...dias.slice(2).map(bloco));
+  alvo.replaceChildren(...partes,mais);
+}
+
 function ficha(a,comData){
   const c=CLIENTES[a.cliente],f=el("div",undefined,"ficha"+(a.nova?" nova":""));
   f.style.setProperty("--cor",c.cor);f.style.setProperty("--texto",c.texto);
@@ -155,10 +197,12 @@ document.getElementById("antes").onclick=()=>{mes--;if(mes<0){mes=11;ano--}desen
 document.getElementById("depois").onclick=()=>{mes++;if(mes>11){mes=0;ano++}desenhar()};
 const form=document.getElementById("pedido");
 CLIENTES.forEach((c,i)=>form.cliente.add(new Option(c.nome,i)));
-form.data.value=d1;form.data.min=iso(hoje);
 form.onsubmit=e=>{
   e.preventDefault();
-  const p={cliente:Number(form.cliente.value),titulo:form.titulo.value.trim(),data:form.data.value,hora:form.hora.value};
+  const escolhido=new FormData(form).get("horario");
+  if(!escolhido)return;
+  const [data,hora]=escolhido.split("T");
+  const p={cliente:Number(form.cliente.value),titulo:form.titulo.value.trim(),data,hora};
   const r=distribuir(p,new Date());
   atividades.forEach(a=>a.nova=false);
   atividades.push({...p,quem:r.quem,motivo:r.motivo,nova:true});
@@ -167,9 +211,10 @@ form.onsubmit=e=>{
           :`Resultado: fica com o gestor. Motivo: ${r.motivo}.`];
   document.getElementById("passos").replaceChildren(...linhas.map(t=>el("li",t)));
   const [a,m]=p.data.split("-").map(Number);ano=a;mes=m-1;
-  desenhar();abrir("rodizio");
+  desenhar();desenharHorarios();abrir("rodizio");
+  document.getElementById("aviso").textContent=r.quem?`Horário reservado: ${br(p.data)} às ${p.hora}.`:`Pedido enviado: ${r.motivo}.`;
 };
-desenhar();
+desenhar();desenharHorarios();
 </script>
 </body>
 </html>

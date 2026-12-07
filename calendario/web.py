@@ -14,9 +14,11 @@ from wsgiref.util import application_uri
 from . import paginas
 from .agendas import ReautorizacaoNecessaria
 from .contas import senha_provisoria
+from .disponibilidade import horarios_livres
 from .regras import agora_local, intervalo, validar_data, validar_hora
 from .rodizio import ConsultaFalhou, distribuir
-from .sincronia import ocupacao_da_agenda, sincronizar, sincronizar_exclusao
+from .sincronia import (intervalos_da_agenda, ocupacao_da_agenda, sincronizar,
+                        sincronizar_exclusao)
 from .regras import ErroValidacao
 
 TAMANHO_MAXIMO = 64_000
@@ -128,6 +130,9 @@ class Aplicacao:
             raise ValueError("Agendas conectadas exigem o cofre das autorizações.")
         self._ocupacao = (ocupacao_da_agenda(banco, self.provedores, cofre)
                           if self.provedores else None)
+        self._intervalos = (intervalos_da_agenda(banco, self.provedores, cofre)
+                            if self.provedores else None)
+        self._intervalos_guardados = {}
         self.tentativas = Limite(MAX_SENHAS_ERRADAS)
         self.tentativas_email = Limite(MAX_ERROS_POR_EMAIL)
         self.confiar_proxy = confiar_proxy
@@ -653,11 +658,25 @@ class Aplicacao:
 
     # Formulário público do cliente
 
+    def _intervalos_recentes(self, usuario, inicio, fim):
+        """Guarda a resposta por 1 minuto: o formulário é público e pode ser recarregado."""
+        guardado = self._intervalos_guardados.get(usuario["id"])
+        if guardado and guardado[1] == (inicio, fim) and time.monotonic() - guardado[0] < 60:
+            return guardado[2]
+        resposta = self._intervalos(usuario, inicio, fim)
+        self._intervalos_guardados[usuario["id"]] = (time.monotonic(), (inicio, fim), resposta)
+        return resposta
+
+    def horarios(self):
+        return horarios_livres(
+            self.banco, self._intervalos_recentes if self.provedores else None,
+            self.relogio(), exigir_agenda=bool(self.provedores))
+
     def tela_pedido(self, p, token):
         cliente = self.banco.cliente_por_token(token)
         if cliente is None:
             return self.nao_encontrado()
-        return Resposta(paginas.pedido(cliente, {}))
+        return Resposta(paginas.pedido(cliente, {}, livres=self.horarios()))
 
     def receber_pedido(self, p, token):
         cliente = self.banco.cliente_por_token(token)
@@ -668,6 +687,16 @@ class Aplicacao:
             return redirecionar(destino)
         if self.envios.estourou(p.ip):
             return self.aviso("Muitos pedidos em sequência. Aguarde alguns minutos.", 429)
+        escolhido = p.dados.get("horario")
+        livres = None
+        if escolhido is not None:
+            livres = self.horarios()
+            if escolhido not in {h.strftime("%Y-%m-%dT%H:%M") for _, hs in livres for h in hs}:
+                return Resposta(paginas.pedido(
+                    cliente, p.dados, "Esse horário acabou de ser ocupado. "
+                    "Escolha um dos horários livres abaixo.", livres), 409)
+            data_hora = escolhido.split("T")
+            p.dados["data"], p.dados["hora"] = data_hora
         try:
             if not p.dados.get("solicitante", "").strip():
                 raise ErroValidacao("Preencha o campo seu nome.")
@@ -682,17 +711,26 @@ class Aplicacao:
                       ["titulo", "descricao", "data", "hora", "solicitante", "contato"]}
             ident = self.banco.criar_atividade(cliente_id=cliente["id"], **campos)
         except ErroValidacao as erro:
-            return Resposta(paginas.pedido(cliente, p.dados, str(erro)), 400)
+            livres = self.horarios() if livres is None else livres
+            return Resposta(paginas.pedido(cliente, p.dados, str(erro), livres), 400)
         self.envios.contar(p.ip)
-        # O pedido já está gravado; o rodízio roda depois e não pode derrubá-lo.
-        self.agora_em_segundo_plano(lambda: self.distribuir_agora(ident))
-        return redirecionar(destino)
+        # O pedido já está gravado; o rodízio não pode derrubá-lo.
+        if escolhido is None:
+            self.agora_em_segundo_plano(lambda: self.distribuir_agora(ident))
+            return redirecionar(destino)
+        # Horário escolhido da lista: distribui já, para confirmar só o que foi reservado.
+        try:
+            self.distribuir_agora(ident)
+        except Exception:  # noqa: BLE001
+            logging.getLogger("calendario").exception("falha na distribuição")
+        reservado = self.banco.atividade(ident)["colaborador_id"] is not None
+        return redirecionar(f"{destino}?q={escolhido if reservado else 'confirmar'}")
 
     def pedido_enviado(self, p, token):
         cliente = self.banco.cliente_por_token(token)
         if cliente is None:
             return self.nao_encontrado()
-        return Resposta(paginas.pedido_enviado(cliente))
+        return Resposta(paginas.pedido_enviado(cliente, p.consulta.get("q", "")))
 
 
 def criar_app(banco, segredo, **opcoes):

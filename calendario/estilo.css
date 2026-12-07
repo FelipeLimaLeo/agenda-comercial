@@ -93,6 +93,19 @@ summary { cursor: pointer; color: var(--suave); }
 .selo { display: inline-block; background: var(--cor); color: var(--texto);
   border-radius: 99px; padding: 2px 12px; font-weight: 600; margin: 0 0 10px; }
 .armadilha { position: absolute; left: -10000px; }
+.proximo { margin: 0 0 12px; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 8px; }
+.horario { margin: 0; position: relative; }
+.horario input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.horario span { display: block; text-align: center; padding: 11px 0; border: 1px solid var(--linha);
+  border-radius: 8px; cursor: pointer; font-weight: 400; }
+.horario input:checked + span { background: var(--destaque); color: var(--sobre-destaque);
+  border-color: var(--destaque); font-weight: 700; }
+.horario input:focus-visible + span { outline: 3px solid var(--destaque); outline-offset: 2px; }
+details { margin-bottom: 12px; }
+button.largo { width: 100%; padding: 14px; }
 
 @media (max-width: 720px) {
   .dupla { grid-template-columns: 1fr; }

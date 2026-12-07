@@ -12,6 +12,8 @@ class ProvedorFalso:
         self.reautorizar = set()     # e-mails com autorização revogada
         self.falhar_eventos = False  # criar/atualizar/apagar levantam ConsultaFalhou
         self.rotacionar = None       # novo refresh_token que o provedor "devolve" ao consultar
+        self.intervalos = {}         # e-mail -> [(início, fim)] ocupados
+        self.consultas_intervalo = []
         self.inexistentes = set()    # ids de evento que "sumiram" da agenda
         self.agendas_usadas = []     # (ação, evento, id da agenda usada)
         self.consultas, self.criados, self.atualizados, self.apagados = [], [], [], []
@@ -34,6 +36,16 @@ class ProvedorFalso:
         if conexao.email in self.falhas:
             raise ConsultaFalhou("fora do ar")
         return conexao.email in self.ocupados
+
+    def ocupacoes(self, conexao, inicio, fim):
+        self.consultas_intervalo.append(conexao.email)
+        if conexao.email in self.reautorizar:
+            raise ReautorizacaoNecessaria("revogada")
+        if conexao.email in self.falhas:
+            raise ConsultaFalhou("fora do ar")
+        if conexao.email in self.ocupados:
+            return [(inicio, fim)]
+        return self.intervalos.get(conexao.email, [])
 
     def _evento(self):
         if self.falhar_eventos:
