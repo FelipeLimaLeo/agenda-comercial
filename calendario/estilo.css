@@ -1,12 +1,13 @@
+/* Paleta Prosper Capital: verdes #10312B, #235B4E, #78DEA8; dourados #D8CDA5, #B3A369. */
 :root {
-  --fundo: #f4f5f4; --cartao: #fff; --tinta: #151a17; --suave: #5f6b64;
-  --linha: #d8ddda; --destaque: #092613; --sobre-destaque: #fff;
+  --fundo: #f6f5ef; --cartao: #ffffff; --tinta: #10312b; --suave: #4b665e;
+  --linha: #dcd9c8; --destaque: #10312b; --sobre-destaque: #ffffff;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #0d1210; --cartao: #161d19; --tinta: #eef2ef; --suave: #9aa8a0;
-    --linha: #2b352f; --destaque: #d9b427; --sobre-destaque: #05110a;
+    --fundo: #081a17; --cartao: #10312b; --tinta: #ffffff; --suave: #b9cdc6;
+    --linha: #235b4e; --destaque: #d8cda5; --sobre-destaque: #10312b;
   }
 }
 * { box-sizing: border-box; }

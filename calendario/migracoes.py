@@ -102,8 +102,14 @@ def _m7(con):
     con.execute("ALTER TABLE colaboradores ADD COLUMN versao_sessao INTEGER NOT NULL DEFAULT 0")
 
 
+def _m8(con):
+    """Dourado oficial da Prosper Capital (só se a cor ainda for a antiga, tirada do site)."""
+    con.execute("UPDATE clientes SET cor = '#B3A369' "
+                "WHERE nome = 'Prosper Capital' AND upper(cor) = '#D9B427'")
+
+
 # Cada tarefa seguinte acrescenta uma função aqui; a posição é a versão.
-MIGRACOES = [_m1, _m2, _m3, _m4, _m5, _m6, _m7]
+MIGRACOES = [_m1, _m2, _m3, _m4, _m5, _m6, _m7, _m8]
 
 
 def _tem_tabelas(con):

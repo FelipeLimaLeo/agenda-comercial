@@ -30,7 +30,7 @@ class Regras(unittest.TestCase):
 class Clientes(Base):
     def test_banco_novo_ja_traz_a_prosper_capital_em_dourado(self):
         self.assertEqual(self.prosper["nome"], "Prosper Capital")
-        self.assertEqual(self.prosper["cor"], "#D9B427")
+        self.assertEqual(self.prosper["cor"], "#B3A369")
 
     def test_reabrir_o_banco_nao_duplica_a_prosper(self):
         self.assertEqual(len(Banco(self.caminho).clientes()), 1)
@@ -73,7 +73,7 @@ class Atividades(Base):
     def test_atividade_traz_a_cor_do_cliente_e_o_nome_do_responsavel(self):
         ident = self.criar(data="2026-12-10", colaborador_id=self.ana)
         a = self.banco.atividade(ident)
-        self.assertEqual(a["cor"], "#D9B427")
+        self.assertEqual(a["cor"], "#B3A369")
         self.assertEqual(a["cliente"], "Prosper Capital")
         self.assertEqual(a["colaborador"], "Ana")
         self.assertEqual(a["status"], "pendente")

@@ -30,7 +30,7 @@ class Banco:
         self.caminho = caminho
         migrar(caminho)
         if not self.clientes():
-            self.criar_cliente("Prosper Capital", "#D9B427")
+            self.criar_cliente("Prosper Capital", "#B3A369")
 
     @contextlib.contextmanager
     def _conexao(self):

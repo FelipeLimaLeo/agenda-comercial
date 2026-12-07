@@ -44,6 +44,18 @@ class Migracoes(unittest.TestCase):
         self.assertEqual(banco.cliente(1)["token"], "tokenantigo123456789")
         self.assertEqual(self.copias(), [self.caminho + ".bak-v0"])
 
+    def test_prosper_com_o_dourado_antigo_passa_para_o_da_paleta(self):
+        criar_banco_antigo(self.caminho)
+        self.assertEqual(Banco(self.caminho).cliente(1)["cor"], "#B3A369")
+
+    def test_cor_escolhida_a_mao_nao_e_trocada(self):
+        criar_banco_antigo(self.caminho)
+        con = sqlite3.connect(self.caminho)
+        con.execute("UPDATE clientes SET cor = '#112233'")
+        con.commit()
+        con.close()
+        self.assertEqual(Banco(self.caminho).cliente(1)["cor"], "#112233")
+
     def test_banco_novo_nao_gera_copia(self):
         Banco(self.caminho)
         self.assertEqual(self.copias(), [])

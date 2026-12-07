@@ -21,7 +21,7 @@ http://127.0.0.1:8000 e entre com esse e-mail e senha.
    uma vez, e troca no primeiro acesso.
 2. **Minha agenda** (cada pessoa): conecta o Google ou o Microsoft 365. Quem não conecta
    não entra no rodízio. Passo a passo para o administrador: `docs/integracoes.md`.
-3. **Clientes** (gestor): a Prosper Capital já vem cadastrada em dourado (#D9B427). Cada
+3. **Clientes** (gestor): a Prosper Capital já vem cadastrada em dourado (#B3A369). Cada
    cliente tem um **link de pedido**, que vai no chatbot.
 4. O cliente preenche o pedido, com **dia e horário desejados**. O sistema grava o pedido
    e escolhe, na ordem da fila, o primeiro vendedor livre naquele horário (sem compromisso

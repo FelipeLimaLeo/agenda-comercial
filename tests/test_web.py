@@ -127,7 +127,7 @@ class Calendario(BaseWeb):
                                    data="2026-12-10", colaborador_id=ana)
         html = self.equipe.pedir("/?mes=2026-12")["html"]
         self.assertIn("Dezembro 2026", html)
-        self.assertRegex(html, r'style="--cor:#D9B427;--texto:#000000"[^>]*>.*?Fechar balanço')
+        self.assertRegex(html, r'style="--cor:#B3A369;--texto:#000000"[^>]*>.*?Fechar balanço')
         self.assertIn("Ana", html)
 
     def test_filtro_por_colaborador(self):
@@ -225,7 +225,7 @@ class PedidoDoCliente(BaseWeb):
         (a,) = self.banco.aguardando()
         self.assertEqual(
             (a["titulo"], a["solicitante"], a["data"], a["cor"], a["status"]),
-            ("Preciso do relatório", "Carlos", "2030-01-07", "#D9B427", "pendente"))
+            ("Preciso do relatório", "Carlos", "2030-01-07", "#B3A369", "pendente"))
         self.assertIsNone(a["colaborador_id"])
 
     def test_nome_e_obrigatorio(self):
