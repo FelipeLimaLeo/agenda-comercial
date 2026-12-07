@@ -47,7 +47,8 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{font-weight:600;padding:0;mar
 .horario span{display:block;text-align:center;padding:10px 0;border:1px solid var(--linha);border-radius:8px;cursor:pointer;font-weight:400}
 .horario input:checked+span{background:var(--destaque);color:var(--sobre);border-color:var(--destaque);font-weight:700}
 .horario input:focus-visible+span{outline:3px solid var(--destaque);outline-offset:2px}
-details{margin-bottom:12px}summary{cursor:pointer;color:var(--suave)}
+.passo{font-weight:600;margin:6px 0}.dias{display:flex;gap:6px;margin-bottom:6px}
+.dias button{flex:1 1 0;min-width:0;padding:8px 2px}
 @media (max-width:720px){.duas{grid-template-columns:1fr}.semana{display:none}.grade{grid-template-columns:1fr}.dia{min-height:0}.dia.fora,.dia.vazio{display:none}}
 </style>
 </head>
@@ -150,19 +151,29 @@ function horariosLivres(agora){
 function desenharHorarios(){
   const dias=horariosLivres(new Date()),alvo=document.getElementById("horarios");
   const bloco=({data,dia,horas})=>{
-    const f=el("fieldset"),grade=el("div",undefined,"horarios"),nome=curto(dia);
-    f.append(el("legend",nome[0].toUpperCase()+nome.slice(1)),grade);
+    const f=el("fieldset"),grade=el("div",undefined,"horarios");
+    f.append(el("legend",`Horários livres de ${curto(dia)}`,"suave"),grade);
     for(const hora of horas){
       const l=el("label",undefined,"horario"),i=el("input");
-      i.type="radio";i.name="horario";i.required=true;i.value=`${data}T${hora}`;
+      i.type="radio";i.name="horario";i.value=`${data}T${hora}`;
       l.append(i,el("span",hora));grade.append(l);
     }
     return f;
   };
   if(!dias.length){alvo.replaceChildren(el("p","Sem horários livres.","suave"));return}
-  const partes=[el("p",`Próximo horário livre: ${curto(dias[0].dia)} às ${dias[0].horas[0]}`),...dias.slice(0,2).map(bloco)];
-  const mais=el("details");mais.append(el("summary","Ver mais dias"),...dias.slice(2).map(bloco));
-  alvo.replaceChildren(...partes,mais);
+  const botoes=el("div",undefined,"dias"),quadro=el("div");
+  // Trocar de dia recria as horas: nunca fica marcada uma hora de outro dia.
+  const mostrar=n=>{
+    [...botoes.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===n)));
+    quadro.replaceChildren(bloco(dias[n]));
+  };
+  dias.forEach((d,n)=>{
+    const b=el("button",`${curto(d.dia).slice(0,3)} ${br(d.data).slice(0,5)}`);
+    b.type="button";b.onclick=()=>mostrar(n);botoes.append(b);
+  });
+  alvo.replaceChildren(el("p",`Próximo horário livre: ${curto(dias[0].dia)} às ${dias[0].horas[0]}`),
+    el("p","1. Escolha o dia","passo"),botoes,el("p","2. Escolha a hora","passo"),quadro);
+  mostrar(0);
 }
 
 function ficha(a,comData){
@@ -200,7 +211,7 @@ CLIENTES.forEach((c,i)=>form.cliente.add(new Option(c.nome,i)));
 form.onsubmit=e=>{
   e.preventDefault();
   const escolhido=new FormData(form).get("horario");
-  if(!escolhido)return;
+  if(!escolhido){document.getElementById("aviso").textContent="Escolha um horário.";return}
   const [data,hora]=escolhido.split("T");
   const p={cliente:Number(form.cliente.value),titulo:form.titulo.value.trim(),data,hora};
   const r=distribuir(p,new Date());
